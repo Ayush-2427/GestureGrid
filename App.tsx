@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { AppState, PuzzleMode, GameRecord, GestureData, ViewfinderRect } from './types';
 import { NATURE_IMAGES } from './constants';
@@ -35,10 +34,10 @@ const App: React.FC = () => {
   const [isTimerRunning, setIsTimerRunning] = useState(false);
   const [gameResult, setGameResult] = useState<{ time: number; gridSize: number; mode: PuzzleMode } | null>(null);
 
-  // Intent Confirmation States
-  const [confirmTarget, setConfirmTarget] = useState<any>(null);
-  const [confirmStartTime, setConfirmStartTime] = useState<number | null>(null);
-  const [confirmProgress, setConfirmProgress] = useState(0);
+  // Intent Confirmation States - CONVERTED TO REFS
+  const confirmTargetRef = useRef<any>(null);
+  const confirmStartTimeRef = useRef<number | null>(null);
+  const [confirmProgress, setConfirmProgress] = useState(0); // Keep as state for UI
 
   // Viewfinder State (normalized coordinates relative to screen dimensions)
   const [viewfinder, setViewfinder] = useState<ViewfinderRect>({ x: 0.5, y: 0.5, size: 0.4 });
@@ -74,8 +73,8 @@ const App: React.FC = () => {
   const transitionTo = useCallback((newState: AppState) => {
     setAppState(newState);
     transitionLockoutRef.current = Date.now();
-    setConfirmTarget(null);
-    setConfirmStartTime(null);
+    confirmTargetRef.current = null;
+    confirmStartTimeRef.current = null;
     setConfirmProgress(0);
     setResizingHandle(null);
     if (newState !== 'PLAYING') setGameResult(null);
@@ -161,8 +160,8 @@ const App: React.FC = () => {
   // Main interaction logic loop
   useEffect(() => {
     if (!gesture || Date.now() - transitionLockoutRef.current < 1500) {
-      setConfirmTarget(null);
-      setConfirmStartTime(null);
+      confirmTargetRef.current = null;
+      confirmStartTimeRef.current = null;
       setConfirmProgress(0);
       return;
     }
@@ -231,8 +230,8 @@ const App: React.FC = () => {
 
     // Process Confirmations (1-second hold)
     if (targetValue !== null && !resizingHandle) {
-      if (confirmTarget === targetValue) {
-        const elapsed = Date.now() - (confirmStartTime || 0);
+      if (confirmTargetRef.current === targetValue) {
+        const elapsed = Date.now() - (confirmStartTimeRef.current || 0);
         const progress = Math.min(1, elapsed / CONFIRM_DURATION);
         setConfirmProgress(progress);
         if (progress >= 1) {
@@ -250,16 +249,20 @@ const App: React.FC = () => {
           else if (targetValue === 'CANCEL') transitionTo('PLAYING');
         }
       } else {
-        setConfirmTarget(targetValue);
-        setConfirmStartTime(Date.now());
+        confirmTargetRef.current = targetValue;
+        confirmStartTimeRef.current = Date.now();
         setConfirmProgress(0);
       }
-    } else {
-      setConfirmTarget(null);
-      setConfirmStartTime(null);
+} else {
+    confirmTargetRef.current = null;
+    confirmStartTimeRef.current = null;
+    if (confirmProgress !== 0) {
       setConfirmProgress(0);
     }
-  }, [gesture, appState, confirmTarget, confirmStartTime, resizingHandle, viewfinder, captureFrame, transitionTo, startGame]);
+  }
+  }, [gesture, appState, resizingHandle, transitionTo, startGame]);
+// Removed captureFrame - it's invoked directly and uses current viewfinder state
+// Removed viewfinder - it's read but not a trigger dependency
 
   const ringStyle = useMemo(() => ({
     strokeDasharray: '283',
@@ -312,14 +315,14 @@ const App: React.FC = () => {
             <div className="grid grid-cols-2 gap-8 w-full max-w-2xl">
               <button 
                 onClick={() => transitionTo('MODE_SELECT')}
-                className={`group h-32 rounded-[2rem] glass flex flex-col items-center justify-center transition-all border-2 ${confirmTarget === 'START' ? 'border-cyan-400 scale-105' : 'border-transparent'}`}
+                className={`group h-32 rounded-[2rem] glass flex flex-col items-center justify-center transition-all border-2 ${confirmTargetRef.current === 'START' ? 'border-cyan-400 scale-105' : 'border-transparent'}`}
               >
                 <Play className="w-8 h-8 text-cyan-400 mb-2" />
                 <span className="text-xl font-bold">Start Experience</span>
               </button>
               <button 
                 onClick={() => transitionTo('HISTORY')}
-                className={`group h-32 rounded-[2rem] glass flex flex-col items-center justify-center transition-all border-2 ${confirmTarget === 'HISTORY' ? 'border-pink-400 scale-105' : 'border-transparent'}`}
+                className={`group h-32 rounded-[2rem] glass flex flex-col items-center justify-center transition-all border-2 ${confirmTargetRef.current === 'HISTORY' ? 'border-pink-400 scale-105' : 'border-transparent'}`}
               >
                 <History className="w-8 h-8 text-pink-400 mb-2" />
                 <span className="text-xl font-bold">Game History</span>
@@ -332,12 +335,12 @@ const App: React.FC = () => {
           <div className="flex flex-col items-center animate-in slide-in-from-bottom duration-500">
             <h2 className="text-5xl font-black mb-16">Choose Mode</h2>
             <div className="grid grid-cols-2 gap-12">
-              <div className={`p-12 glass rounded-[3rem] border-2 transition-all flex flex-col items-center ${confirmTarget === 'CAMERA' ? 'border-cyan-400 bg-cyan-500/5 scale-105' : 'border-transparent'}`}>
+              <div className={`p-12 glass rounded-[3rem] border-2 transition-all flex flex-col items-center ${confirmTargetRef.current === 'CAMERA' ? 'border-cyan-400 bg-cyan-500/5 scale-105' : 'border-transparent'}`}>
                 <Camera className="w-16 h-16 text-cyan-400 mb-6" />
                 <h3 className="text-3xl font-bold">Lens</h3>
                 <p className="text-gray-500 text-sm mt-4">1 Finger to Select</p>
               </div>
-              <div className={`p-12 glass rounded-[3rem] border-2 transition-all flex flex-col items-center ${confirmTarget === 'NATURE' ? 'border-pink-400 bg-pink-500/5 scale-105' : 'border-transparent'}`}>
+              <div className={`p-12 glass rounded-[3rem] border-2 transition-all flex flex-col items-center ${confirmTargetRef.current === 'NATURE' ? 'border-pink-400 bg-pink-500/5 scale-105' : 'border-transparent'}`}>
                 <ImageIcon className="w-16 h-16 text-pink-400 mb-6" />
                 <h3 className="text-3xl font-bold">Nature</h3>
                 <p className="text-gray-500 text-sm mt-4">2 Fingers to Select</p>
@@ -376,12 +379,12 @@ const App: React.FC = () => {
 
             {/* SNAP TRIGGER ZONE - Outside the box */}
             <div 
-              className={`absolute bottom-16 w-80 h-32 glass rounded-[2.5rem] flex flex-col items-center justify-center transition-all border-2 ${confirmTarget === 'CAPTURE' ? 'border-cyan-400 bg-cyan-500/10 scale-105' : 'border-white/10'}`}
+              className={`absolute bottom-16 w-80 h-32 glass rounded-[2.5rem] flex flex-col items-center justify-center transition-all border-2 ${confirmTargetRef.current === 'CAPTURE' ? 'border-cyan-400 bg-cyan-500/10 scale-105' : 'border-white/10'}`}
             >
-               <Camera className={`w-8 h-8 mb-2 ${confirmTarget === 'CAPTURE' ? 'text-cyan-400' : 'text-white/40'}`} />
+               <Camera className={`w-8 h-8 mb-2 ${confirmTargetRef.current === 'CAPTURE' ? 'text-cyan-400' : 'text-white/40'}`} />
                <div className="text-sm font-bold tracking-widest uppercase">Pinch Here to Snap</div>
                <div className="text-[10px] text-gray-500 mt-1 uppercase font-bold tracking-tighter">Hands will stay out of frame</div>
-               {confirmTarget === 'CAPTURE' && (
+               {confirmTargetRef.current === 'CAPTURE' && (
                  <div className="absolute inset-0 rounded-[2.5rem] neon-glow animate-pulse"></div>
                )}
             </div>
@@ -400,7 +403,7 @@ const App: React.FC = () => {
             <p className="text-gray-500 mb-16">Hold 2-5 Fingers to Choose</p>
             <div className="grid grid-cols-4 gap-8">
               {[2, 3, 4, 5].map(s => (
-                <div key={s} className={`p-8 glass rounded-[2rem] border-2 flex flex-col items-center transition-all ${confirmTarget === s ? 'border-cyan-400 scale-110 bg-cyan-500/10' : 'border-transparent'}`}>
+                <div key={s} className={`p-8 glass rounded-[2rem] border-2 flex flex-col items-center transition-all ${confirmTargetRef.current === s ? 'border-cyan-400 scale-110 bg-cyan-500/10' : 'border-transparent'}`}>
                   <div className="text-6xl font-black">{s}x{s}</div>
                   <div className="mt-4 text-[10px] font-bold tracking-widest text-gray-500 uppercase">{s*s} Tiles</div>
                 </div>
@@ -482,11 +485,11 @@ const App: React.FC = () => {
              <div className="p-16 glass rounded-[3rem] text-center border-2 border-red-500/20 max-w-sm">
                 <h3 className="text-3xl font-black mb-8">Quit Game?</h3>
                 <div className="grid grid-cols-2 gap-4">
-                   <div className={`p-8 glass rounded-[2rem] border-2 transition-all ${confirmTarget === 'QUIT' ? 'border-red-500 bg-red-500/10 scale-105' : 'border-transparent'}`}>
+                   <div className={`p-8 glass rounded-[2rem] border-2 transition-all ${confirmTargetRef.current === 'QUIT' ? 'border-red-500 bg-red-500/10 scale-105' : 'border-transparent'}`}>
                       <X className="mx-auto mb-2 text-red-500" />
                       <div className="text-sm font-bold">YES</div>
                    </div>
-                   <div className={`p-8 glass rounded-[2rem] border-2 transition-all ${confirmTarget === 'CANCEL' ? 'border-cyan-500 bg-cyan-500/10 scale-105' : 'border-transparent'}`}>
+                   <div className={`p-8 glass rounded-[2rem] border-2 transition-all ${confirmTargetRef.current === 'CANCEL' ? 'border-cyan-500 bg-cyan-500/10 scale-105' : 'border-transparent'}`}>
                       <Check className="mx-auto mb-2 text-cyan-500" />
                       <div className="text-sm font-bold">NO</div>
                    </div>

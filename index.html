@@ -1,56 +1,19 @@
-
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Gesture Puzzle Game</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- MediaPipe Hands -->
-    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
-    <style>
-      @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
-      body {
-        font-family: 'Inter', sans-serif;
-        background-color: #0a0a0c;
-        color: white;
-        overflow: hidden;
-      }
-      .glass {
-        background: rgba(255, 255, 255, 0.05);
-        backdrop-filter: blur(12px);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-      }
-      .neon-glow {
-        box-shadow: 0 0 15px rgba(34, 211, 238, 0.5);
-      }
-      .neon-text {
-        text-shadow: 0 0 8px rgba(34, 211, 238, 0.8);
-      }
-      .grab-cursor { cursor: grab; }
-      .grabbing-cursor { cursor: grabbing; }
 
-      @keyframes pulse-border {
-        0%, 100% { border-color: rgba(34, 211, 238, 0.3); }
-        50% { border-color: rgba(34, 211, 238, 1); }
-      }
-      .animate-pulse-border {
-        animation: pulse-border 2s infinite;
-      }
-    </style>
-<script type="importmap">
-{
-  "imports": {
-    "react/": "https://esm.sh/react@^19.2.4/",
-    "react": "https://esm.sh/react@^19.2.4",
-    "lucide-react": "https://esm.sh/lucide-react@^0.563.0",
-    "react-dom/": "https://esm.sh/react-dom@^19.2.4/"
-  }
-}
-</script>
-</head>
-<body>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+  </head>
+
+  <body style="background:#0a0a0c; margin:0; font-family:Inter, sans-serif;">
     <div id="root"></div>
-</body>
+
+    <!-- THIS IS REQUIRED -->
+    <script type="module" src="/index.tsx"></script>
+
+  </body>
 </html>
