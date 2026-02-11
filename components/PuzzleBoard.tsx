@@ -86,7 +86,8 @@ const PuzzleBoard: React.FC<PuzzleBoardProps> = ({ image, gridSize, gesture, onC
       }
       setGrabbedTileId(null);
     }
-  }, [gesture, grabbedTileId, tiles, gridSize]);
+}, [gesture, grabbedTileId, gridSize]);
+// Removed tiles - using functional updates (prev => ...) so we always get latest state
 
   useEffect(() => {
     if (!shuffling && tiles.length > 0 && tiles.every(t => t.currentIndex === t.correctIndex)) onComplete();
