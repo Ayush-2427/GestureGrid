@@ -1,0 +1,7 @@
+{
+  "name": "Gesture Puzzle: Nature & Lens",
+  "description": "A high-end, interactive puzzle game controlled entirely by hand gestures. Choose between your own camera captures or serene nature landscapes, slice them into grids, and solve using pinches and swipes.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}
